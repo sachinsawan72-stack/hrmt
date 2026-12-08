@@ -203,11 +203,14 @@ function save(){if(user&&user.role==='Viewer'){toast('Viewer role: read-only');r
 function log(t){db.log.unshift({t:new Date().toLocaleString(),u:user?user.u:'-',a:t});db.log=db.log.slice(0,300)}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
 let fails=0,locked=0;const FBON=()=>window.FB&&FB.on;
+const getLoc=()=>new Promise((res,rej)=>{if(!navigator.geolocation)return rej('Is browser me location support nahi hai');navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>rej(e.code===1?'Location allow karna zaroori hai. Browser me Location permission Allow karke dobara login karein.':'Location nahi mil paayi. GPS/Internet check karke dobara try karein.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+let lw=0;function watchLoc(){if(lw||!navigator.permissions)return;lw=1;try{navigator.permissions.query({name:'geolocation'}).then(r=>{r.onchange=()=>{if(r.state==='denied'){toast('Location band ho gayi, logout ho raha hai');logout()}}})}catch(e){}}
 async function login(){if(Date.now()<locked)return toast('Too many attempts. Try again in 1 minute');let a;
  try{if(FBON()){a=await FB.login($('#lu').value.trim(),$('#lp').value,async()=>prompt('Enter the 6-digit code from your Authenticator app'));db=await FB.load();if(db.co)Object.assign(CO,db.co);if(db.rules)Object.assign(RU,db.rules)}
  else{a=db.admins.find(x=>x.u===$('#lu').value&&x.p===$('#lp').value);if(!a)throw{message:'Wrong username or password'}}}
  catch(e){if(++fails>=5){locked=Date.now()+60000;fails=0}return toast(e.message||e.code||'Login failed')}
- user=a;$('#lu').value='';$('#lp').value='';$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=a.u+' ('+a.role+')';log('Logged in');save();go('Dashboard')}
+ toast('Location check ho raha hai...');let gp;try{gp=await getLoc()}catch(e){if(FBON())try{await FB.out()}catch(_){}return toast(e)}
+ user=a;$('#lu').value='';$('#lp').value='';$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=a.u+' ('+a.role+')';log('Logged in @ '+gp.latitude.toFixed(5)+','+gp.longitude.toFixed(5)+' (+-'+Math.round(gp.accuracy)+'m)');save();go('Dashboard');watchLoc()}
 async function fpw(){const m=$('#lu').value.trim();if(!FBON()||!m)return toast('Enter your email first (Firebase mode)');try{await FB.reset(m);toast('Password reset email sent')}catch(e){toast(e.code)}}
 const me=()=>user.uid||user.u,adm=()=>user.role==='Admin',can=o=>adm()||(user.role==='HR'&&!!o&&o.by===me());
 function ck(o){if(can(o))return true;toast(user.role==='Viewer'?'Viewer role: read-only':'You can only change records you created');return false}
