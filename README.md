@@ -20,7 +20,7 @@ Koi server nahi chahiye. Data Firebase (Authentication + Firestore) me save hota
 6. **Pehla Admin banana:**
    - Authentication > Users > *Add user* (email + password).
    - Us user ka **UID** copy karo.
-   - Firestore me collection `users`, document ID = us UID, fields: `email` (string) aur `role` = `Admin`.
+   - Firestore me collection `users`, document ID = us UID, fields: `email` (string) aur `role` = `Admin`. (`active`/`verified` na daalo to chalega.)
 7. `index.html` ko hosting par daalo (Firebase Hosting / Netlify / koi bhi static host) aur login karo.
 
 Baaki users Admin ke login se **Settings > Add admin account** se banao (role: Admin / HR / Viewer).
@@ -33,6 +33,16 @@ Baaki users Admin ke login se **Settings > Add admin account** se banao (role: A
 | Viewer | Sirf dekh sakta hai |
 
 Note: CSV se import kiye employees par `by` nahi hota, isliye unhe sirf Admin edit kar sakta hai.
+
+## User management (Admin)
+Settings > **Add admin account** me email, password aur role daalo. Neeche table me har user ke liye:
+- **UID verification:** naya user banne par Firebase ek UID banata hai. Table me UID dikhta hai (Copy button), use **Paste UID here** box me paste karke **Verify** dabao. Verify hone tak user login nahi kar sakta.
+- **Save role:** role (Admin / HR / Viewer) badlo.
+- **Activate / Deactivate:** deactivate karte hi user login aur data access dono se bahar.
+- **Reset password:** user ko password reset email jata hai.
+- **Delete:** user ka access hata deta hai (Firebase Authentication se email alag se hatani ho to Console > Authentication me delete karo).
+
+Rules update karne ke baad `firestore.rules` dobara Publish karna zaroori hai.
 
 ## Punching machine attendance
 Attendance page > **Punching machine import**.
