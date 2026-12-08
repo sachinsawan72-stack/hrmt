@@ -34,6 +34,10 @@ Baaki users Admin ke login se **Settings > Add admin account** se banao (role: A
 
 Note: CSV se import kiye employees par `by` nahi hota, isliye unhe sirf Admin edit kar sakta hai.
 
+## Location required
+Login ke baad browser location permission maangta hai. Allow na karne par app nahi khulti (user wapas sign out ho jata hai). Allow karne par login ki location Activity history me save hoti hai. Agar app chalte waqt location band ki jaye to automatic logout ho jata hai.
+Geolocation ke liye site **HTTPS** par honi chahiye. Yeh check browser me hota hai, isliye fake-location tools se bachne ke liye pakka upay nahi hai.
+
 ## User management (Admin)
 Settings > **Add admin account** me email, password aur role daalo. Neeche table me har user ke liye:
 - **UID verification:** naya user banne par Firebase ek UID banata hai. Table me UID dikhta hai (Copy button), use **Paste UID here** box me paste karke **Verify** dabao. Verify hone tak user login nahi kar sakta.
