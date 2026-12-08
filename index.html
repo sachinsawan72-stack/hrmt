@@ -174,9 +174,9 @@ body.dark .top{background:rgba(14,24,22,.9);border-color:#2a3b37}
       <h2>Sign in to your account</h2>
       <p id="hint" class="login-hint">Demo mode: admin / admin123 (connect Firebase for real login)</p>
       <label class="field-label" for="lu">Email or username</label>
-      <div class="field-wrap"><span class="field-icon">✉</span><input id="lu" autocomplete="username" placeholder="Enter your email or username"></div>
+      <div class="field-wrap"><span class="field-icon">✉</span><input id="lu" autocomplete="off" placeholder="Enter your email or username"></div>
       <label class="field-label" for="lp">Password</label>
-      <div class="field-wrap"><span class="field-icon">⌑</span><input id="lp" type="password" autocomplete="current-password" placeholder="Enter your password"></div>
+      <div class="field-wrap"><span class="field-icon">⌑</span><input id="lp" type="password" autocomplete="new-password" placeholder="Enter your password"></div>
       <button class="btn login-submit" onclick="login()"><span>Sign in</span><span class="submit-arrow">→</span></button>
       <div class="login-links"><a href="#" onclick="fpw();return false">Forgot password?</a><span>Protected workspace</span></div>
       <div class="login-security"><span>⌑</span> Your workspace is protected with secure authentication.</div>
@@ -207,12 +207,12 @@ async function login(){if(Date.now()<locked)return toast('Too many attempts. Try
  try{if(FBON()){a=await FB.login($('#lu').value.trim(),$('#lp').value,async()=>prompt('Enter the 6-digit code from your Authenticator app'));db=await FB.load();if(db.co)Object.assign(CO,db.co);if(db.rules)Object.assign(RU,db.rules)}
  else{a=db.admins.find(x=>x.u===$('#lu').value&&x.p===$('#lp').value);if(!a)throw{message:'Wrong username or password'}}}
  catch(e){if(++fails>=5){locked=Date.now()+60000;fails=0}return toast(e.message||e.code||'Login failed')}
- user=a;$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=a.u+' ('+a.role+')';log('Logged in');save();go('Dashboard')}
+ user=a;$('#lu').value='';$('#lp').value='';$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=a.u+' ('+a.role+')';log('Logged in');save();go('Dashboard')}
 async function fpw(){const m=$('#lu').value.trim();if(!FBON()||!m)return toast('Enter your email first (Firebase mode)');try{await FB.reset(m);toast('Password reset email sent')}catch(e){toast(e.code)}}
 const me=()=>user.uid||user.u,adm=()=>user.role==='Admin',can=o=>adm()||(user.role==='HR'&&!!o&&o.by===me());
 function ck(o){if(can(o))return true;toast(user.role==='Viewer'?'Viewer role: read-only':'You can only change records you created');return false}
 const ro=()=>user.role==='Viewer'&&(toast('Viewer role: read-only'),true);
-function logout(){if(FBON()){FB.out().then(()=>location.reload());return}user=null;$('#app').style.display='none';$('#login').style.display='grid';$('#lp').value=''}
+function logout(){$('#lu').value='';$('#lp').value='';if(FBON()){FB.out().then(()=>location.reload());return}user=null;$('#app').style.display='none';$('#login').style.display='grid'}
 function go(p){page=p;$('#side').classList.remove('open');$('#title').textContent=p;
  $('#nav').innerHTML=NAV.map(n=>`<a class="${n==p?'on':''}" onclick="go('${n}')">${n}</a>`).join('');
  ({'Dashboard':dash,'New Employee':newEmp,'Active Employees':active,'Left Employees':left,'Attendance':attend,'Leave Management':leave,'Salary & Payroll':payroll,'Documents':docs,'ID Card Generator':idcards,'HR Letters':letters,'Reports':reports,'Backup & Restore':backup,'Settings':settings})[p]()}
@@ -262,7 +262,7 @@ function markLeft(id){const e=E(id);if(!ck(e))return;modal(`<h3>Exit: ${esc(e.na
 function doLeft(id){const e=E(id);if(!ck(e))return;['resd','lwd','reason','notice','exitint','ffs','pend','adv','unif','assets','exst'].forEach(k=>e[k]=$('#x_'+k).value);e.status='Left';e.hist.push({d:today(),c:'Left company'});log('Marked left: '+e.name);if(save()){$('#modal').style.display='none';toast('Moved to Left Employees');go('Left Employees')}}
 function left(){M(`<div class="bar"><input id="lq" placeholder="Search left employees" oninput="lRows()"></div><div id="rows"></div>`);lRows()}
 function lRows(){const q=($('#lq').value||'').toLowerCase();$('#rows').innerHTML=tbl(['ID','Name','Designation','Dept','Site','Joined','Resigned','Last day','Reason','F&F','Exit status','Actions'],lft().filter(e=>!q||[e.name,e.eid,e.mobile].join(' ').toLowerCase().includes(q)).map(e=>[esc(e.eid),esc(e.name),esc(e.desig),esc(e.dept),esc(e.loc),esc(e.doj),esc(e.resd),esc(e.lwd),esc(e.reason),esc(e.ffs),`<span class="tag Left">${esc(e.exst||'Left')}</span>`,`<button class="btn s g" onclick="markLeft('${e.id}')">Edit exit</button> <button class="btn s g" onclick="rehire('${e.id}')">Rehire</button> <button class="btn s g" onclick="view('${e.id}')">View</button> <button class="btn s g" onclick="quickLetter('${e.id}','Relieving Letter')">Relieving</button> <button class="btn s g" onclick="quickLetter('${e.id}','Experience Letter')">Experience</button>`]))}
-function attend(){M(`<div class="bar"><input type="date" id="ad" value="${today()}" onchange="attRows()"><button class="btn g" onclick="act().forEach(e=>$('#s_'+e.id).value='Present')">All present</button><button class="btn" onclick="attSave()">Save attendance</button><input type="month" id="am" value="${ym()}"><button class="btn g" onclick="attExport()">Export month (Excel)</button><button class="btn g" onclick="attPdf()">Print / PDF</button></div><div id="rows"></div>`);attRows()}
+function attend(){M(`<div class="bar"><input type="date" id="ad" value="${today()}" onchange="attRows()"><button class="btn g" onclick="act().forEach(e=>$('#s_'+e.id).value='Present')">All present</button><button class="btn" onclick="attSave()">Save attendance</button><input type="month" id="am" value="${ym()}"><button class="btn g" onclick="punchUI()">Punching machine import</button><button class="btn g" onclick="attExport()">Export month (Excel)</button><button class="btn g" onclick="attPdf()">Print / PDF</button></div><div id="rows"></div>`);attRows()}
 function attRows(){const d=$('#ad').value,t=db.att[d]||{};$('#rows').innerHTML=tbl(['Employee','Status','In','Out','Overtime (h)','Late','Hours'],act().map(e=>{const r=t[e.id]||{s:'Present',i:'09:00',o:'18:00',ot:0,l:'No'};return [esc(e.name),sel('s_'+e.id,['Present','Absent','Weekly Off','Paid Leave','Unpaid Leave','Half Day'],r.s),`<input type="time" id="i_${e.id}" value="${r.i}">`,`<input type="time" id="o_${e.id}" value="${r.o}">`,`<input type="number" id="t_${e.id}" value="${r.ot}" style="width:70px">`,sel('l_'+e.id,['No','Yes'],r.l),hrs(r.i,r.o,r.s)]}))}
 function hrs(i,o,s){if(!i||!o||['Absent','Weekly Off','Paid Leave','Unpaid Leave'].includes(s))return 0;const[a,b]=i.split(':'),[c,d]=o.split(':');return Math.max(0,((c*60+ +d)-(a*60+ +b))/60).toFixed(1)}
 function attSave(){if(ro())return;const d=$('#ad').value,old=db.att[d]||{},t={...old};let sk=0;act().forEach(e=>{const o=old[e.id];if(o&&!adm()&&o.by!==me()){sk++;return}t[e.id]={by:me(),s:$('#s_'+e.id).value,i:$('#i_'+e.id).value,o:$('#o_'+e.id).value,ot:+$('#t_'+e.id).value||0,l:$('#l_'+e.id).value}});db.att[d]=t;log('Attendance saved '+d);if(save()){toast(sk?'Saved. '+sk+' entries by others were skipped':'Attendance saved');attRows()}}
@@ -352,6 +352,24 @@ function rehire(id){const e=E(id);if(!ck(e))return;if(!confirm('Rehire '+e.name+
 function imgSet(k,i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,300/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CO[k]=c.toDataURL('image/png');db.co=CO;if(save())toast('Image saved')};im.src=r.result};r.readAsDataURL(f)}
 function saveRu(){Object.keys(RU).forEach(k=>RU[k]=+$('#ru_'+k).value);db.rules=RU;if(save())toast('Rules saved')}
 function dark(){const on=document.body.classList.toggle('dark');try{on?localStorage.setItem('hrdark','1'):localStorage.removeItem('hrdark')}catch(e){}}
+/* ===== Punching machine import ===== */
+const PC=()=>Object.assign({in:'09:00',out:'18:00',grace:10,ot:30,half:4},db.pcfg||{});
+function punchUI(){if(ro())return;const c=PC();modal(`<h3>Punching machine data import</h3><p style="color:var(--mut)">Machine software (ZKTeco, eSSL, Realtime, Matrix etc.) se punch log export karo (CSV / TXT / DAT). Machine ka User ID = employee ka Employee ID hona chahiye. Pehli punch = In, aakhri punch = Out.</p><div class="f">${[['pi','Shift start','time',c.in],['po','Shift end','time',c.out],['pg','Late grace (min)','number',c.grace],['pot','OT after shift end (min, 0 = off)','number',c.ot],['ph','Half day if hours below','number',c.half]].map(([i,l,t,v])=>`<div><label>${l}</label><input type="${t}" id="${i}" value="${v}"></div>`).join('')}</div><br><input type="file" id="pf" accept=".csv,.txt,.dat,.log"> <button class="btn" onclick="punchRun()">Import</button><div id="pres" style="margin-top:10px"></div>`)}
+async function punchRun(){const f=$('#pf').files[0];if(!f)return toast('Choose a punch file');
+ db.pcfg={in:$('#pi').value,out:$('#po').value,grace:+$('#pg').value||0,ot:+$('#pot').value||0,half:+$('#ph').value||0};const c=db.pcfg;
+ const mn=t=>{const[a,b]=t.split(':');return +a*60+ +b},tm=x=>String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0'),nz=x=>String(x).trim().replace(/^["']|["']$/g,'').replace(/^0+(?=.)/,'').toLowerCase();
+ const em={};act().forEach(e=>em[nz(e.eid)]=e);const g={},un=new Set();let n=0;
+ (await f.text()).split(/\r?\n/).forEach(L=>{const m=L.match(/(\d{4})-(\d{1,2})-(\d{1,2})[ T]+(\d{1,2}):(\d{2})|(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})[ T,]+(\d{1,2}):(\d{2})/);if(!m)return;
+  const d=m[1]?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):m[8]+'-'+m[7].padStart(2,'0')+'-'+m[6].padStart(2,'0'),t=m[1]?+m[4]*60+ +m[5]:+m[9]*60+ +m[10];
+  const id=L.split(/[,\t;]+|\s+/).filter(Boolean).find(x=>!/:/.test(x)&&!/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}$/.test(x));if(!id)return;
+  const e=em[nz(id)];if(!e){un.add(id);return}((g[d]=g[d]||{})[e.id]=g[d][e.id]||[]).push(t);n++});
+ let sk=0,upd=0;Object.keys(g).forEach(d=>{const old=db.att[d]||{},t={...old};act().forEach(e=>{const o=old[e.id];if(o&&!adm()&&o.by!==me()){sk++;return}const p=g[d][e.id];
+  if(!p){if(!o)t[e.id]={by:me(),s:'Absent',i:'',o:'',ot:0,l:'No',src:'machine'};return}
+  const a=Math.min(...p),z=Math.max(...p),two=p.length>1,ex=z-mn(c.out);
+  t[e.id]={by:me(),s:two&&(z-a)/60<c.half?'Half Day':'Present',i:tm(a),o:two?tm(z):'',ot:two&&c.ot>0&&ex>=c.ot?Math.round(ex/60*2)/2:0,l:a>mn(c.in)+c.grace?'Yes':'No',src:'machine'};upd++});db.att[d]=t});
+ log('Punch machine import: '+n+' punches, '+Object.keys(g).length+' days');save();
+ $('#pres').innerHTML=`<b>Done:</b> ${n} punches, ${Object.keys(g).length} day(s), ${upd} employee records updated.${sk?`<br>${sk} records by other users skipped.`:''}${un.size?`<br><span style="color:var(--red)">Unknown machine IDs (no matching Employee ID): ${[...un].slice(0,15).map(esc).join(', ')}</span>`:''}<br><small>Jin employees ki punch nahi thi unko Absent mark kiya gaya (agar pehle se record nahi tha).</small>`;
+ if(page==='Attendance'&&$('#ad'))attRows()}
 load();if(db.co)Object.assign(CO,db.co);if(db.rules)Object.assign(RU,db.rules);try{if(localStorage.getItem('hrdark'))document.body.classList.add('dark')}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#login').style.display!=='none')login()});
 </script>
@@ -374,7 +392,7 @@ async load(){const db={emps:[],att:{},leaves:[],log:[],pay:{},admins:[]},fd={};
 async push(db){const W=async(ref,o,k)=>{const j=JSON.stringify(o);if(FB.sent[k]===j)return;await S.setDoc(ref,JSON.parse(j));FB.sent[k]=j};
  for(const e of db.emps){const{fdata,...r}=e;await W(D('emps',e.id),r,'e'+e.id);for(const d in fdata||{})await W(D('files',e.id+'__'+encodeURIComponent(d)),{id:e.id,d,data:fdata[d]},'f'+e.id+d)}
  for(const d in db.att)await W(D('att',d),db.att[d],'a'+d);
- for(const k of['leaves','log','pay','co','rules'])if(db[k]!==undefined)await W(D('meta',k),{v:db[k]},'m'+k)},
+ for(const k of['leaves','log','pay','co','rules','pcfg'])if(db[k]!==undefined)await W(D('meta',k),{v:db[k]},'m'+k)},
 async del(id){await S.deleteDoc(D('emps',id))},
 async addUser(email,pw,role){const a2=F.getAuth(A.initializeApp(CFG,'sec'+Date.now())),c=await F.createUserWithEmailAndPassword(a2,email,pw);await S.setDoc(D('users',c.user.uid),{email,role});await F.signOut(a2)},
 async users(){const r=[];(await S.getDocs(C('users'))).forEach(d=>r.push({id:d.id,...d.data()}));return r},
@@ -383,4 +401,18 @@ async mfaStart(){const s=await F.multiFactor(auth.currentUser).getSession();FB.s
 async mfaFinish(code){await F.multiFactor(auth.currentUser).enroll(F.TotpMultiFactorGenerator.assertionForEnrollment(FB.sec,code),'Authenticator')},
 mfaOn:()=>F.multiFactor(auth.currentUser).enrolledFactors.length>0,
 out:()=>F.signOut(auth),reset:e=>F.sendPasswordResetEmail(auth,e),chpw:p=>F.updatePassword(auth.currentUser,p)};}
-</script></body></html>
+</script><script>
+/* Right-click / inspect shortcuts disable */
+(function(){
+  var stop=function(e){e.preventDefault();return false};
+  document.addEventListener('contextmenu',stop);
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase();
+    if(e.key==='F12'||
+      (e.ctrlKey&&e.shiftKey&&['i','j','c','k'].indexOf(k)>-1)||
+      (e.ctrlKey&&k==='u')||
+      (e.metaKey&&e.altKey&&['i','j','c','u'].indexOf(k)>-1)){stop(e)}
+  });
+})();
+</script>
+</body></html>
